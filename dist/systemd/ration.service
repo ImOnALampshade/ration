@@ -1,0 +1,21 @@
+# The daemon only decides which command may start; it never runs commands.
+# It is not part of ration.slice, so it never counts against the budget.
+# Restarting it is safe: running jobs keep running in their own scopes.
+[Unit]
+Description=ration: job queue for Claude Code Bash commands
+Documentation=https://github.com/ImOnALampshade/ration
+Requires=ration.socket
+After=ration.socket
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/ration daemon
+Restart=on-failure
+RestartSec=1s
+# Admission decisions are latency-sensitive; keep the daemon responsive
+# even when the agent slice is saturated.
+CPUWeight=200
+MemoryLow=32M
+
+[Install]
+Also=ration.socket

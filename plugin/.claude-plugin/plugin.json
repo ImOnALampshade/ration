@@ -1,0 +1,14 @@
+{
+  "name": "ration",
+  "displayName": "ration",
+  "version": "0.1.0",
+  "description": "Runs every Bash command inside one shared, resource-limited systemd slice, queued when the budget is busy (requires the ration binary and ration.socket).",
+  "author": {
+    "name": "ImOnALampshade",
+    "url": "https://github.com/ImOnALampshade"
+  },
+  "homepage": "https://github.com/ImOnALampshade/ration",
+  "repository": "https://github.com/ImOnALampshade/ration",
+  "license": "MIT",
+  "keywords": ["cgroups", "systemd", "resource-limits", "queue", "bash"]
+}

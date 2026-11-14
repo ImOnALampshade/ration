@@ -1,0 +1,11 @@
+[Unit]
+Description=ration daemon socket
+Documentation=https://github.com/ImOnALampshade/ration
+
+[Socket]
+ListenStream=%t/ration.sock
+SocketMode=0600
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

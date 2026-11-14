@@ -1,0 +1,16 @@
+{
+  "name": "ration",
+  "owner": {
+    "name": "ImOnALampshade",
+    "url": "https://github.com/ImOnALampshade"
+  },
+  "description": "ration: a cgroup-based job manager for Claude Code Bash commands.",
+  "plugins": [
+    {
+      "name": "ration",
+      "source": "./plugin",
+      "description": "Runs every Bash command inside one shared, resource-limited systemd slice, queued when the budget is busy.",
+      "category": "productivity"
+    }
+  ]
+}

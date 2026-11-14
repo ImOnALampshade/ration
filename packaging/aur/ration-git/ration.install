@@ -1,0 +1,28 @@
+_ration_next_steps() {
+  cat <<'MSG'
+==> ration: finish setting it up as your normal user (not root):
+      systemctl --user enable --now ration.socket && ration setup
+MSG
+}
+
+post_install() {
+  _ration_next_steps
+}
+
+post_upgrade() {
+  cat <<'MSG'
+==> ration: restart the daemon to pick up the new version (running jobs keep running):
+      systemctl --user restart ration.service
+    then restart Claude Code sessions so they load the updated plugin.
+MSG
+  _ration_next_steps
+}
+
+post_remove() {
+  cat <<'MSG'
+==> ration: remove the leftovers from your user session:
+      systemctl --user disable --now ration.socket ration.service
+      claude plugin uninstall ration@ration
+    and drop "Bash(ration enter:*)" from ~/.claude/settings.json permissions.allow.
+MSG
+}

@@ -1,0 +1,33 @@
+[workspace]
+resolver = "3"
+members = ["crates/ration-proto", "crates/ration-cgroup", "crates/ration"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/ImOnALampshade/ration"
+rust-version = "1.85"
+
+# Approved, exactly pinned dependency set (docs/DESIGN.md §A7).
+# Do not add anything here without asking the user. Do not `cargo update`.
+[workspace.dependencies]
+ration-proto = { path = "crates/ration-proto" }
+ration-cgroup = { path = "crates/ration-cgroup" }
+
+anyhow = "=1.0.104"
+thiserror = "=2.0.21"
+serde = { version = "=1.0.228", features = ["derive"] }
+serde_json = "=1.0.149"
+toml = "=1.1.6"
+regex = "=1.13.1"
+clap = { version = "=4.6.6", features = ["derive"] }
+tokio = { version = "=1.53.1", default-features = false, features = ["rt", "macros", "net", "io-util", "time", "sync", "signal"] }
+zbus = { version = "=5.19.0", default-features = false, features = ["tokio"] }
+rustix = { version = "=1.1.5", features = ["std", "process", "fs", "thread", "net", "event"] }
+ratatui = "=0.30.2"
+crossterm = "=0.29.0"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

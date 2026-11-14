@@ -1,0 +1,43 @@
+{
+  "description": "ration: prefix Bash commands with `ration enter` and report resource-limit hits. Every handler fails open (prints nothing, exits 0).",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "ration hook session-start", "timeout": 5 }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "ration hook pre-tool-use", "timeout": 5 }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "ration hook post-tool-use", "timeout": 5 }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "ration hook post-tool-use-failure", "timeout": 5 }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          { "type": "command", "command": "ration hook session-end", "timeout": 2 }
+        ]
+      }
+    ]
+  }
+}

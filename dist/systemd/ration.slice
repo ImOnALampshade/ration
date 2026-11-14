@@ -1,0 +1,20 @@
+# Shared budget for every Bash command Claude Code runs (via `ration enter`).
+# Machine-specific values are written by `ration setup` to
+# ~/.config/systemd/user/ration.slice.d/limits.conf, which overrides these.
+[Unit]
+Description=ration: shared budget for Claude Code Bash commands
+Documentation=https://github.com/ImOnALampshade/ration
+Before=slices.target
+
+[Slice]
+# Percentages are of physical RAM; `ration setup` replaces them with sizes.
+MemoryHigh=50%
+MemoryMax=62%
+# Some swap: a job that pushes the slice past MemoryMax is slowed down
+# instead of OOM-killed. `ration setup --swap-max` changes it.
+MemorySwapMax=2G
+# No zswap: its writeback reads pages back into the swap cache with charges
+# forced past MemoryMax, so the slice could hold far more RAM than its cap.
+MemoryZSwapMax=0
+CPUWeight=20
+TasksMax=4096
