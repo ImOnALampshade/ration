@@ -17,28 +17,17 @@ Linux only (cgroup v2 + systemd).
 - **A TUI** (`ration`) showing which session and agent started each job, with
   its memory, CPU and runtime, plus kill / pause / resume.
 
+![The ration TUI: four agent jobs running in the shared slice, three queued](docs/screenshots/running.png)
+
 See [`docs/DESIGN.md`](docs/DESIGN.md) for the full design.
 
 ## Install
 
-Linux with cgroup v2 and a systemd user session. Building needs Rust ≥ 1.85.
+Linux with cgroup v2 and a systemd user session.
 
-### Arch Linux
-
-ration isn't in the AUR yet. Build the package from the `PKGBUILD` in this
-repository:
-
-```sh
-sudo pacman -S --needed base-devel git rust
-git clone https://github.com/ImOnALampshade/ration.git
-cd ration/packaging/aur/ration-git
-makepkg -si
-```
-
-This installs `/usr/bin/ration`, the systemd user units and the Claude Code
-plugin (`/usr/share/ration/claude-plugin`).
-
-### From source
+Install from source; there are no distribution packages yet. You need
+`git`, a C toolchain (`cc`) and Rust ≥ 1.85 (via [rustup](https://rustup.rs)
+or your distribution's `rust` / `cargo` package).
 
 ```sh
 git clone https://github.com/ImOnALampshade/ration.git
@@ -52,9 +41,7 @@ cp -r .claude-plugin plugin ~/.local/share/ration/claude-plugin/
 systemctl --user daemon-reload
 ```
 
-Make sure `~/.local/bin` is on your `PATH`, and run `ration setup` (below) as
-`RATION_PLUGIN_DIR=~/.local/share/ration/claude-plugin ration setup` so it can
-find the plugin.
+Make sure `~/.local/bin` is on your `PATH`.
 
 ## Setup
 
@@ -62,8 +49,10 @@ Run as your normal user, not root:
 
 ```sh
 systemctl --user enable --now ration.socket
-ration setup
+RATION_PLUGIN_DIR=~/.local/share/ration/claude-plugin ration setup
 ```
+
+(`RATION_PLUGIN_DIR` tells setup where you copied the Claude Code plugin.)
 
 `ration setup` is interactive. It shows every change and asks before it
 makes it:
@@ -76,7 +65,7 @@ makes it:
 3. adds `Bash(ration enter:*)` to `permissions.allow` in
    `~/.claude/settings.json`, and offers to raise `BASH_DEFAULT_TIMEOUT_MS`
    to 10 minutes (time spent queued counts against Claude Code's Bash timeout);
-4. installs the Claude Code plugin from `/usr/share/ration/claude-plugin`
+4. installs the Claude Code plugin from `RATION_PLUGIN_DIR`
    (or prints the `/plugin` commands if it can't);
 5. prints an optional root drop-in that delegates `cpuset` (never written);
 6. detects agent-gate and shows a migration plan (see below).
@@ -93,11 +82,11 @@ default `2G`), `--migrate-agent-gate`.
 To install the plugin by hand:
 
 ```sh
-claude plugin marketplace add /usr/share/ration/claude-plugin
+claude plugin marketplace add ~/.local/share/ration/claude-plugin
 claude plugin install ration@ration
 ```
 
-or, inside Claude Code, `/plugin marketplace add /usr/share/ration/claude-plugin`
+or, inside Claude Code, `/plugin marketplace add ~/.local/share/ration/claude-plugin`
 then `/plugin install ration@ration`. Restart running sessions afterwards.
 
 ### Configuration
@@ -172,6 +161,22 @@ Code uses whichever hook finishes last, and the other rewrite is lost. If
 another hook wins, that command simply runs outside ration. If you rely on
 another command-rewriting hook, chain them (have one call the other) instead
 of registering both.
+
+## The TUI
+
+`ration` with no arguments opens the TUI. The header shows the slice's
+memory, CPU and task use against its limits, plus pressure (PSI) and the
+queue. Below it are four tabs:
+
+| Queued | Services |
+|---|---|
+| ![Queued tab: three jobs waiting for a slot](docs/screenshots/queued.png) | ![Services tab: background commands, which never queue](docs/screenshots/services.png) |
+| **Recent** | **Job detail** (`Enter`) |
+| ![Recent tab: finished jobs, including one marked OOM](docs/screenshots/recent.png) | ![Job detail: command, session, cgroup scope, and live memory and CPU graphs](docs/screenshots/detail.png) |
+
+The Recent tab marks the job that was OOM-killed; the detail view shows a
+job's session, agent and cgroup scope, live memory and CPU graphs, and how
+often it hit a limit.
 
 ## Commands
 
