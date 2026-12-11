@@ -21,6 +21,30 @@ Linux only (cgroup v2 + systemd).
 
 See [`docs/DESIGN.md`](docs/DESIGN.md) for the full design.
 
+## Before and after
+
+The same ten simulated Claude Code agents (main agents and subagents across
+four projects: a release build, two video encodes, `xz`, `zstd`, and a few
+Python jobs that each hold 1.5–2 GiB) on a simulated 8 GB / 32-thread box: a
+memory cgroup with no swap.
+
+**Before**, with no job manager, every command starts at once. All 32 threads
+are pegged, memory sits at the 8 GB limit, and the kernel OOM-kills ten
+commands in the first ten seconds while the agents keep retrying them.
+
+![Before: all 32 CPU threads pegged, memory full, and a log of agent commands being OOM-killed](docs/screenshots/before.png)
+
+**After**, through ration with the limits `ration setup` picks for that box
+(MemoryMax 5G, CPUs 0–15, `max_jobs = 4`), nothing is OOM-killed. Jobs wait
+in the queue while memory is high, half the CPUs stay free, and the All tab
+shows every job's state: running, paused, queued, service, done, and one
+killed from the TUI, with the note Claude gets telling it not to retry.
+
+![After: CPUs 16–31 mostly idle, memory under half, the ration TUI's All tab with running, paused, queued, service, done and killed jobs](docs/screenshots/after.png)
+
+The `python3` jobs are stand-ins that just hold memory; everything else is a
+real command. Each shot is about 70 seconds into its run.
+
 ## Install
 
 Linux with cgroup v2 and a systemd user session.
