@@ -166,7 +166,8 @@ of registering both.
 
 `ration` with no arguments opens the TUI. The header shows the slice's
 memory, CPU and task use against its limits, plus pressure (PSI) and the
-queue. Below it are four tabs:
+queue. Below it are five tabs: Running, Queued, Services,
+Recent, and All (every job in one table):
 
 | Queued | Services |
 |---|---|
@@ -182,7 +183,7 @@ often it hit a limit.
 
 | Command | |
 |---|---|
-| `ration` | TUI: Running / Queued / Services / Recent tabs; `k` kill, `p`/`r` pause/resume, `P` pause all, `L` edit limits, `/` filter, `q` quit |
+| `ration` | TUI: Running / Queued / Services / Recent / All tabs; `k` kill, `p`/`r` pause/resume, `P` pause all, `L` edit limits, `/` filter, `q` quit |
 | `ration status [--json]` | Summary of the daemon, the slice and running/queued jobs (lists job scopes from the cgroup tree if the daemon is down) |
 | `ration setup` | See above |
 | `ration daemon` | The queue service (normally started by `ration.socket`) |

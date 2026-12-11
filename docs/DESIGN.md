@@ -233,7 +233,7 @@ Missing file → defaults. Bad file → defaults plus one warning.
 `ration` with no arguments. ratatui + crossterm.
 
 - **Header:** gauges for slice memory (current vs High and Max), CPU usage vs quota, tasks vs `TasksMax`, memory and CPU pressure, counts of queued/running/service jobs.
-- **Main table** (tabs Running / Queued / Services / Recent): `id · lane · state · project · session · agent · command · waited · runtime · cpu% · mem · pids`. `agent` = `main` or the subagent's `agent_type`. Command truncated.
+- **Main table** (tabs Running / Queued / Services / Recent / All, where All lists every job): `id · lane · state · project · session · agent · command · waited · runtime · cpu% · mem · pids`. `agent` = `main` or the subagent's `agent_type`. Command truncated.
 - **Detail view** (`Enter`): full command, cwd, session, agent, tool-use id, scope path, live memory and CPU sparklines, limit events.
 
 | Key | Action |

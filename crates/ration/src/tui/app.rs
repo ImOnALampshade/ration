@@ -1,6 +1,6 @@
 //! TUI application state and input handling (DESIGN.md §6).
 //!
-//! Tabs Running / Queued / Services / Recent; detail view on `Enter`; keys
+//! Tabs Running / Queued / Services / Recent / All; detail view on `Enter`; keys
 //! `k` kill (confirm), `p`/`r` pause/resume, `P` pause/resume all, `L` edit
 //! slice limits live, `/` filter, `Tab` switch tab, `q` quit.
 //!
@@ -20,17 +20,18 @@ use super::fmt;
 /// Number of samples kept for the detail sparklines.
 pub const HISTORY_LEN: usize = 120;
 
-/// The four job tabs.
+/// The job tabs. `All` lists every job, in the order of the other tabs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Tab {
     Running,
     Queued,
     Services,
     Recent,
+    All,
 }
 
 impl Tab {
-    pub const ALL: [Tab; 4] = [Tab::Running, Tab::Queued, Tab::Services, Tab::Recent];
+    pub const ALL: [Tab; 5] = [Tab::Running, Tab::Queued, Tab::Services, Tab::Recent, Tab::All];
 
     pub fn title(self) -> &'static str {
         match self {
@@ -38,6 +39,7 @@ impl Tab {
             Tab::Queued => "Queued",
             Tab::Services => "Services",
             Tab::Recent => "Recent",
+            Tab::All => "All",
         }
     }
 
@@ -46,11 +48,11 @@ impl Tab {
     }
 
     pub fn next(self) -> Tab {
-        Tab::ALL[(self.index() + 1) % 4]
+        Tab::ALL[(self.index() + 1) % Tab::ALL.len()]
     }
 
     pub fn prev(self) -> Tab {
-        Tab::ALL[(self.index() + 3) % 4]
+        Tab::ALL[(self.index() + Tab::ALL.len() - 1) % Tab::ALL.len()]
     }
 }
 
@@ -343,6 +345,10 @@ impl App {
             Tab::Queued => self.queue.iter().collect(),
             Tab::Services => self.running.iter().filter(|j| j.lane == Lane::Service).collect(),
             Tab::Recent => self.recent.iter().collect(),
+            Tab::All => [Tab::Running, Tab::Queued, Tab::Services, Tab::Recent]
+                .into_iter()
+                .flat_map(|t| self.tab_jobs(t))
+                .collect(),
         }
     }
 
@@ -729,6 +735,13 @@ mod tests {
         assert_eq!(app.tab_jobs(Tab::Queued).len(), 1);
         assert_eq!(app.tab_jobs(Tab::Services).len(), 1);
         assert_eq!(app.tab_jobs(Tab::Recent).len(), 1);
+        let all: Vec<_> = app.tab_jobs(Tab::All).iter().map(|j| j.id).collect();
+        let parts: Vec<_> = [Tab::Running, Tab::Queued, Tab::Services, Tab::Recent]
+            .into_iter()
+            .flat_map(|t| app.tab_jobs(t))
+            .map(|j| j.id)
+            .collect();
+        assert_eq!(all, parts, "All is every tab, in tab order");
     }
 
     #[test]
@@ -752,6 +765,10 @@ mod tests {
         assert_eq!(app.sel, 0);
         app.handle_key(key(KeyCode::BackTab));
         assert_eq!(app.tab, Tab::Running);
+        app.handle_key(key(KeyCode::BackTab));
+        assert_eq!(app.tab, Tab::All, "wraps backwards");
+        app.handle_key(key(KeyCode::Tab));
+        assert_eq!(app.tab, Tab::Running, "wraps forwards");
     }
 
     #[test]
